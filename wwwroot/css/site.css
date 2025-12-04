@@ -681,7 +681,7 @@ h3 {
 }
 
 .table {
-    color: var(--text-primary);
+    color: white !important;
 }
 
 .table-striped > tbody > tr:nth-of-type(odd) > td {
@@ -690,9 +690,15 @@ h3 {
 
 .table thead th {
     border-bottom: 2px solid var(--border-color);
-    color: var(--text-primary);
+    color: white !important;
+    font-weight: 600;
 }
 
 .table td, .table th {
     border-color: var(--border-color);
+    color: white !important;
+}
+
+.table tbody td {
+    color: white !important;
 }

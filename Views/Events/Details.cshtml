@@ -32,34 +32,34 @@
         <div class="row mb-4">
             <div class="col-md-6">
                 <div class="mb-3">
-                    <p class="mb-1" style="color: var(--text-muted); font-size: 0.9rem;">📅 Date</p>
-                    <p class="mb-0" style="font-size: 1.1rem; font-weight: 600;">@Model.Date.ToString("MMMM dd, yyyy")</p>
+                    <p class="mb-1" style="color: white; font-size: 0.9rem;">📅 Date</p>
+                    <p class="mb-0" style="font-size: 1.1rem; font-weight: 600; color: white;">@Model.Date.ToString("MMMM dd, yyyy")</p>
                 </div>
                 <div class="mb-3">
-                    <p class="mb-1" style="color: var(--text-muted); font-size: 0.9rem;">⏰ Time</p>
-                    <p class="mb-0" style="font-size: 1.1rem; font-weight: 600;">@Model.StartTime.ToString(@"hh\:mm") - @Model.EndTime.ToString(@"hh\:mm")</p>
+                    <p class="mb-1" style="color: white; font-size: 0.9rem;">⏰ Time</p>
+                    <p class="mb-0" style="font-size: 1.1rem; font-weight: 600; color: white;">@Model.StartTime.ToString(@"hh\:mm") - @Model.EndTime.ToString(@"hh\:mm")</p>
                 </div>
                 @if (!string.IsNullOrEmpty(Model.Location))
                 {
                     <div class="mb-3">
-                        <p class="mb-1" style="color: var(--text-muted); font-size: 0.9rem;">📍 Location</p>
-                        <p class="mb-0" style="font-size: 1.1rem; font-weight: 600;">@Model.Location</p>
+                        <p class="mb-1" style="color: white; font-size: 0.9rem;">📍 Location</p>
+                        <p class="mb-0" style="font-size: 1.1rem; font-weight: 600; color: white;">@Model.Location</p>
                     </div>
                 }
             </div>
             <div class="col-md-6">
                 <div class="mb-3">
-                    <p class="mb-1" style="color: var(--text-muted); font-size: 0.9rem;">👥 Capacity</p>
-                    <p class="mb-0" style="font-size: 1.1rem; font-weight: 600;">@Model.Capacity attendees</p>
+                    <p class="mb-1" style="color: white; font-size: 0.9rem;">👥 Capacity</p>
+                    <p class="mb-0" style="font-size: 1.1rem; font-weight: 600; color: white;">@Model.Capacity attendees</p>
                 </div>
                 <div class="mb-3">
-                    <p class="mb-1" style="color: var(--text-muted); font-size: 0.9rem;">Available Spots</p>
+                    <p class="mb-1" style="color: white; font-size: 0.9rem;">Available Spots</p>
                     <p class="mb-0">
                         <span class="badge-modern @(Model.RemainingSeats > 0 ? "badge-success-modern" : "badge-danger-modern")" style="font-size: 1rem; padding: 0.5rem 1rem;">@Model.RemainingSeats spots left</span>
                     </p>
                 </div>
                 <div class="mb-3">
-                    <p class="mb-1" style="color: var(--text-muted); font-size: 0.9rem;">Status</p>
+                    <p class="mb-1" style="color: white; font-size: 0.9rem;">Status</p>
                     <p class="mb-0">
                         <span class="badge-modern @(Model.Status == "Active" ? "badge-success-modern" : "badge-secondary-modern")" style="font-size: 1rem; padding: 0.5rem 1rem;">@Model.Status</span>
                     </p>
@@ -72,15 +72,15 @@
         @if (!string.IsNullOrEmpty(Model.Description))
         {
             <div class="mb-4">
-                <h5 class="mb-3" style="color: var(--text-primary);">Description</h5>
-                <p style="color: var(--text-secondary); line-height: 1.8; font-size: 1.05rem;">@Model.Description</p>
+                <h5 class="mb-3" style="color: white;">Description</h5>
+                <p style="color: white; line-height: 1.8; font-size: 1.05rem;">@Model.Description</p>
             </div>
         }
 
         @if (!string.IsNullOrEmpty(Model.Tags))
         {
             <div class="mb-4">
-                <h5 class="mb-3" style="color: var(--text-primary);">Tags</h5>
+                <h5 class="mb-3" style="color: white;">Tags</h5>
                 <div>
                     @foreach (var tag in Model.Tags.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
                     {
@@ -97,8 +97,8 @@
             {
                 @if (userRegistration != null)
                 {
-                    <div class="alert @(userRegistration.Status == "Confirmed" ? "alert-success-modern" : "alert-warning-modern")">
-                        <strong>Your Registration Status:</strong> <span style="text-transform: uppercase;">@userRegistration.Status</span>
+                    <div class="alert @(userRegistration.Status == "Confirmed" ? "alert-success-modern" : "alert-warning-modern")" style="color: white;">
+                        <strong style="color: white;">Your Registration Status:</strong> <span style="text-transform: uppercase; color: white;">@userRegistration.Status</span>
                     </div>
                     @if (userRegistration.Status == "Confirmed")
                     {
@@ -137,7 +137,7 @@
             }
             else
             {
-                <div class="alert alert-info-modern">
+                <div class="alert alert-info-modern" style="color: white;">
                     Please <a asp-area="Identity" asp-page="/Account/Login" style="color: #93c5fd; text-decoration: underline;">log in</a> to register for this event.
                 </div>
             }
