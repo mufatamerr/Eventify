@@ -1,0 +1,147 @@
+@model Eventify.Models.Event
+@{
+    ViewData["Title"] = "Event Details";
+    var userRegistration = ViewBag.UserRegistration as Eventify.Models.Registration;
+}
+
+<div class="container fade-in">
+    <div class="mb-4">
+        <a asp-controller="Home" asp-action="Index" class="btn-outline-modern">
+            ← Back to Catalog
+        </a>
+    </div>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger-modern alert-dismissible fade show" role="alert">
+            @TempData["Error"]
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success-modern alert-dismissible fade show" role="alert">
+            @TempData["Success"]
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="card-modern">
+        <h1 class="text-gradient mb-4">@Model.Title</h1>
+        
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <p class="mb-1" style="color: var(--text-muted); font-size: 0.9rem;">📅 Date</p>
+                    <p class="mb-0" style="font-size: 1.1rem; font-weight: 600;">@Model.Date.ToString("MMMM dd, yyyy")</p>
+                </div>
+                <div class="mb-3">
+                    <p class="mb-1" style="color: var(--text-muted); font-size: 0.9rem;">⏰ Time</p>
+                    <p class="mb-0" style="font-size: 1.1rem; font-weight: 600;">@Model.StartTime.ToString(@"hh\:mm") - @Model.EndTime.ToString(@"hh\:mm")</p>
+                </div>
+                @if (!string.IsNullOrEmpty(Model.Location))
+                {
+                    <div class="mb-3">
+                        <p class="mb-1" style="color: var(--text-muted); font-size: 0.9rem;">📍 Location</p>
+                        <p class="mb-0" style="font-size: 1.1rem; font-weight: 600;">@Model.Location</p>
+                    </div>
+                }
+            </div>
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <p class="mb-1" style="color: var(--text-muted); font-size: 0.9rem;">👥 Capacity</p>
+                    <p class="mb-0" style="font-size: 1.1rem; font-weight: 600;">@Model.Capacity attendees</p>
+                </div>
+                <div class="mb-3">
+                    <p class="mb-1" style="color: var(--text-muted); font-size: 0.9rem;">Available Spots</p>
+                    <p class="mb-0">
+                        <span class="badge-modern @(Model.RemainingSeats > 0 ? "badge-success-modern" : "badge-danger-modern")" style="font-size: 1rem; padding: 0.5rem 1rem;">@Model.RemainingSeats spots left</span>
+                    </p>
+                </div>
+                <div class="mb-3">
+                    <p class="mb-1" style="color: var(--text-muted); font-size: 0.9rem;">Status</p>
+                    <p class="mb-0">
+                        <span class="badge-modern @(Model.Status == "Active" ? "badge-success-modern" : "badge-secondary-modern")" style="font-size: 1rem; padding: 0.5rem 1rem;">@Model.Status</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <hr style="border-color: var(--border-color); margin: 2rem 0;" />
+
+        @if (!string.IsNullOrEmpty(Model.Description))
+        {
+            <div class="mb-4">
+                <h5 class="mb-3" style="color: var(--text-primary);">Description</h5>
+                <p style="color: var(--text-secondary); line-height: 1.8; font-size: 1.05rem;">@Model.Description</p>
+            </div>
+        }
+
+        @if (!string.IsNullOrEmpty(Model.Tags))
+        {
+            <div class="mb-4">
+                <h5 class="mb-3" style="color: var(--text-primary);">Tags</h5>
+                <div>
+                    @foreach (var tag in Model.Tags.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                    {
+                        <span class="badge-secondary-modern me-2 mb-2" style="font-size: 0.9rem; padding: 0.5rem 1rem;">@tag</span>
+                    }
+                </div>
+            </div>
+        }
+
+        <hr style="border-color: var(--border-color); margin: 2rem 0;" />
+
+        <div class="mt-4 d-flex flex-column gap-3">
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                @if (userRegistration != null)
+                {
+                    <div class="alert @(userRegistration.Status == "Confirmed" ? "alert-success-modern" : "alert-warning-modern")">
+                        <strong>Your Registration Status:</strong> <span style="text-transform: uppercase;">@userRegistration.Status</span>
+                    </div>
+                    @if (userRegistration.Status == "Confirmed")
+                    {
+                        <form asp-controller="Events" asp-action="CancelRegistration" method="post">
+                            <input type="hidden" name="registrationId" value="@userRegistration.Id" />
+                            <button type="submit" class="btn-danger w-100" style="padding: 1rem; font-size: 1rem;" onclick="return confirm('Are you sure you want to cancel your registration?')">Cancel Registration</button>
+                        </form>
+                    }
+                    else if (userRegistration.Status == "Waitlisted")
+                    {
+                        <form asp-controller="Events" asp-action="CancelRegistration" method="post">
+                            <input type="hidden" name="registrationId" value="@userRegistration.Id" />
+                            <button type="submit" class="btn-danger w-100" style="padding: 1rem; font-size: 1rem;" onclick="return confirm('Are you sure you want to cancel your waitlist?')">Cancel Waitlist</button>
+                        </form>
+                    }
+                }
+                else if (Model.Status == "Active")
+                {
+                    @if (Model.RemainingSeats > 0)
+                    {
+                        <form action="@Url.Action("Register", "Events")" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="eventId" value="@Model.Id" />
+                            <button type="submit" class="btn-modern w-100" style="padding: 1.25rem; font-size: 1.1rem;">Register for Event</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <form action="@Url.Action("Register", "Events")" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="eventId" value="@Model.Id" />
+                            <button type="submit" class="btn-modern w-100" style="padding: 1.25rem; font-size: 1.1rem; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">Join Waitlist</button>
+                        </form>
+                    }
+                }
+            }
+            else
+            {
+                <div class="alert alert-info-modern">
+                    Please <a asp-area="Identity" asp-page="/Account/Login" style="color: #93c5fd; text-decoration: underline;">log in</a> to register for this event.
+                </div>
+            }
+        </div>
+    </div>
+</div>
+

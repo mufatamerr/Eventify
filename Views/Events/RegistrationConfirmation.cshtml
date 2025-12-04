@@ -1,0 +1,39 @@
+@model Eventify.Models.Registration
+@{
+    ViewData["Title"] = "Registration Confirmation";
+}
+
+<div class="container mt-4">
+    <div class="card">
+        <div class="card-body text-center">
+            <h1 class="card-title">Registration @(Model.Status == "Confirmed" ? "Confirmed" : "Waitlisted")</h1>
+            
+            <div class="alert alert-@(Model.Status == "Confirmed" ? "success" : "warning") mt-4">
+                <h4>Your registration status: <strong>@Model.Status</strong></h4>
+            </div>
+
+            <div class="mt-4">
+                <h5>Event Information</h5>
+                <p><strong>Event:</strong> @Model.Event?.Title</p>
+                <p><strong>Date:</strong> @Model.Event?.Date.ToString("MMMM dd, yyyy")</p>
+                <p><strong>Time:</strong> @Model.Event?.StartTime.ToString(@"hh\:mm") - @Model.Event?.EndTime.ToString(@"hh\:mm")</p>
+                @if (!string.IsNullOrEmpty(Model.Event?.Location))
+                {
+                    <p><strong>Location:</strong> @Model.Event.Location</p>
+                }
+            </div>
+
+            <div class="mt-4">
+                <h5>Your Information</h5>
+                <p><strong>Name:</strong> @Model.User?.Name</p>
+                <p><strong>Email:</strong> @Model.User?.Email</p>
+            </div>
+
+            <div class="mt-4">
+                <a asp-controller="MyRegistrations" asp-action="Index" class="btn btn-primary">Go to My Registrations</a>
+                <a asp-controller="Events" asp-action="Details" asp-route-id="@Model.EventId" class="btn btn-secondary">Back to Event</a>
+            </div>
+        </div>
+    </div>
+</div>
+

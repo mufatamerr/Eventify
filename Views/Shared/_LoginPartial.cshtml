@@ -1,0 +1,27 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using Eventify.Models
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+
+<ul class="navbar-nav-modern">
+@if (SignInManager.IsSignedIn(User))
+{
+    <li class="nav-item-modern">
+        <a class="nav-link-modern" asp-area="Identity" asp-page="/Account/Manage/Index" title="Manage">Hello @User.Identity?.Name!</a>
+    </li>
+    <li class="nav-item-modern">
+        <form class="form-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
+            <button type="submit" class="btn-modern btn-sm" style="padding: 0.5rem 1.5rem; font-size: 0.875rem;">Logout</button>
+        </form>
+    </li>
+}
+else
+{
+    <li class="nav-item-modern">
+        <a class="nav-link-modern" asp-area="Identity" asp-page="/Account/Register">Register</a>
+    </li>
+    <li class="nav-item-modern">
+        <a class="btn-modern btn-sm" asp-area="Identity" asp-page="/Account/Login" style="padding: 0.5rem 1.5rem; font-size: 0.875rem;">Login</a>
+    </li>
+}
+</ul>

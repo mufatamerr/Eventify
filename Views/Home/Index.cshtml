@@ -1,0 +1,118 @@
+﻿@model Eventify.Models.ViewModels.EventSearchViewModel
+@{
+    ViewData["Title"] = "Event Catalog";
+}
+
+<div class="container fade-in">
+    <div class="text-center mb-5">
+        <h1 class="text-gradient mb-3">Discover Events</h1>
+        <p class="text-secondary" style="font-size: 1.1rem;">Find and register for exciting events happening around you</p>
+    </div>
+
+    <div class="card-modern mb-5">
+        <form asp-action="Index" method="get">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <input type="text" class="form-control form-control-modern" name="SearchTerm" placeholder="Search events..." value="@Model.SearchTerm" />
+                </div>
+                <div class="col-md-2">
+                    <select class="form-select form-select-modern" name="Tag">
+                        <option value="">All Tags</option>
+                        @foreach (var tag in Model.Events.SelectMany(e => e.Tags?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries) ?? Array.Empty<string>()).Distinct().OrderBy(t => t))
+                        {
+                            <option value="@tag" selected="@(Model.Tag == tag)">@tag</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <select class="form-select form-select-modern" name="Status">
+                        <option value="">All Status</option>
+                        <option value="Active" selected="@(Model.Status == "Active")">Active</option>
+                        <option value="Draft" selected="@(Model.Status == "Draft")">Draft</option>
+                        <option value="Archived" selected="@(Model.Status == "Archived")">Archived</option>
+                        <option value="Cancelled" selected="@(Model.Status == "Cancelled")">Cancelled</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <input type="date" class="form-control form-control-modern" name="StartDate" value="@Model.StartDate?.ToString("yyyy-MM-dd")" />
+                </div>
+                <div class="col-md-2">
+                    <input type="date" class="form-control form-control-modern" name="EndDate" value="@Model.EndDate?.ToString("yyyy-MM-dd")" />
+                </div>
+            </div>
+            <div class="row mt-3">
+                <div class="col-md-12 d-flex gap-2">
+                    <button type="submit" class="btn-modern">Search</button>
+                    <a asp-action="Index" class="btn-outline-modern">Clear</a>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger-modern alert-dismissible fade show" role="alert">
+            @TempData["Error"]
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success-modern alert-dismissible fade show" role="alert">
+            @TempData["Success"]
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="row g-4">
+        @foreach (var eventItem in Model.Events)
+        {
+            <div class="col-md-6 col-lg-4 fade-in">
+                <div class="event-card">
+                    <h5 class="event-card-title">@eventItem.Title</h5>
+                    <div class="event-card-text">
+                        <p class="mb-2">
+                            <strong>📅 Date:</strong> @eventItem.Date.ToString("MMM dd, yyyy")
+                        </p>
+                        <p class="mb-2">
+                            <strong>⏰ Time:</strong> @eventItem.StartTime.ToString(@"hh\:mm") - @eventItem.EndTime.ToString(@"hh\:mm")
+                        </p>
+                        @if (!string.IsNullOrEmpty(eventItem.Location))
+                        {
+                            <p class="mb-2">
+                                <strong>📍 Location:</strong> @eventItem.Location
+                            </p>
+                        }
+                        <p class="mb-2">
+                            <strong>👥 Spots Left:</strong> 
+                            <span class="badge-modern @(eventItem.RemainingSeats > 0 ? "badge-success-modern" : "badge-danger-modern")">@eventItem.RemainingSeats / @eventItem.Capacity</span>
+                        </p>
+                        @if (!string.IsNullOrEmpty(eventItem.Description))
+                        {
+                            <p class="text-muted small mt-2" style="color: var(--text-muted);">@(eventItem.Description.Length > 100 ? eventItem.Description.Substring(0, 100) + "..." : eventItem.Description)</p>
+                        }
+                        @if (!string.IsNullOrEmpty(eventItem.Tags))
+                        {
+                            <div class="mt-2">
+                                @foreach (var tag in eventItem.Tags.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                                {
+                                    <span class="badge-secondary-modern me-1 mb-1">@tag</span>
+                                }
+                            </div>
+                        }
+                    </div>
+                    <div class="mt-auto pt-3">
+                        <a asp-controller="Events" asp-action="Details" asp-route-id="@eventItem.Id" class="btn-modern w-100 text-center">View Details</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    @if (!Model.Events.Any())
+    {
+        <div class="alert alert-info-modern text-center">
+            <p class="mb-0">No events found. Try adjusting your search criteria.</p>
+        </div>
+    }
+</div>

@@ -1,0 +1,124 @@
+@model IEnumerable<Eventify.Models.Registration>
+@{
+    ViewData["Title"] = "Attendees";
+    var eventItem = ViewBag.Event as Eventify.Models.Event;
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Attendees - @eventItem?.Title</h1>
+        <div>
+            <a asp-action="ExportAttendeesCsv" asp-route-eventId="@eventItem?.Id" class="btn btn-success">Export CSV</a>
+            <a asp-action="ManageEvents" class="btn btn-secondary">Back to Events</a>
+        </div>
+    </div>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Confirmed</h5>
+                    <h2 class="card-text text-success">@Model.Count(r => r.Status == "Confirmed")</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Waitlisted</h5>
+                    <h2 class="card-text text-warning">@Model.Count(r => r.Status == "Waitlisted")</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Total</h5>
+                    <h2 class="card-text">@Model.Count()</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h3>Confirmed Attendees</h3>
+    <div class="table-responsive mb-4">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Registered At</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var registration in Model.Where(r => r.Status == "Confirmed"))
+                {
+                    <tr>
+                        <td>@(registration.User?.Name ?? "N/A")</td>
+                        <td>@(registration.User?.Email ?? "N/A")</td>
+                        <td>@registration.CreatedAt.ToString("MMM dd, yyyy HH:mm")</td>
+                        <td>
+                            <form asp-action="RemoveAttendee" method="post" class="d-inline" onsubmit="return confirm('Are you sure you want to remove this attendee?');">
+                                <input type="hidden" name="eventId" value="@eventItem?.Id" />
+                                <input type="hidden" name="registrationId" value="@registration.Id" />
+                                <button type="submit" class="btn btn-sm btn-danger">Remove</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <h3>Waitlisted Users</h3>
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Waitlisted At</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var registration in Model.Where(r => r.Status == "Waitlisted"))
+                {
+                    <tr>
+                        <td>@(registration.User?.Name ?? "N/A")</td>
+                        <td>@(registration.User?.Email ?? "N/A")</td>
+                        <td>@registration.CreatedAt.ToString("MMM dd, yyyy HH:mm")</td>
+                        <td>
+                            <form asp-action="PromoteFromWaitlist" method="post" class="d-inline">
+                                <input type="hidden" name="eventId" value="@eventItem?.Id" />
+                                <input type="hidden" name="registrationId" value="@registration.Id" />
+                                <button type="submit" class="btn btn-sm btn-success">Promote</button>
+                            </form>
+                            <form asp-action="RemoveAttendee" method="post" class="d-inline" onsubmit="return confirm('Are you sure you want to remove this attendee?');">
+                                <input type="hidden" name="eventId" value="@eventItem?.Id" />
+                                <input type="hidden" name="registrationId" value="@registration.Id" />
+                                <button type="submit" class="btn btn-sm btn-danger">Remove</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">No registrations for this event yet.</div>
+    }
+</div>
+

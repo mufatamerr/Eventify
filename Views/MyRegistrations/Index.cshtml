@@ -1,0 +1,64 @@
+@model IEnumerable<Eventify.Models.Registration>
+@{
+    ViewData["Title"] = "My Registrations";
+}
+
+<div class="container mt-4">
+    <h1 class="mb-4">My Registrations</h1>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+
+    @if (Model.Any())
+    {
+        <div class="row">
+            @foreach (var registration in Model)
+            {
+                <div class="col-md-6 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">@registration.Event?.Title</h5>
+                            <p class="card-text">
+                                <strong>Date:</strong> @registration.Event?.Date.ToString("MMM dd, yyyy")<br />
+                                <strong>Time:</strong> @registration.Event?.StartTime.ToString(@"hh\:mm") - @registration.Event?.EndTime.ToString(@"hh\:mm")<br />
+                                @if (!string.IsNullOrEmpty(registration.Event?.Location))
+                                {
+                                    <strong>Location:</strong> @registration.Event.Location<br />
+                                }
+                                <strong>Status:</strong> 
+                                <span class="badge bg-@(registration.Status == "Confirmed" ? "success" : registration.Status == "Waitlisted" ? "warning" : "secondary")">
+                                    @registration.Status
+                                </span>
+                            </p>
+                            @if (!string.IsNullOrEmpty(registration.Event?.Description))
+                            {
+                                <p class="card-text">@(registration.Event.Description.Length > 100 ? registration.Event.Description.Substring(0, 100) + "..." : registration.Event.Description)</p>
+                            }
+                            <div class="mt-3">
+                                <a asp-controller="Events" asp-action="Details" asp-route-id="@registration.EventId" class="btn btn-primary">View Event Details</a>
+                                @if (registration.Status != "Cancelled")
+                                {
+                                    <form asp-controller="Events" asp-action="CancelRegistration" method="post" class="d-inline">
+                                        <input type="hidden" name="registrationId" value="@registration.Id" />
+                                        <button type="submit" class="btn btn-danger" onclick="return confirm('Are you sure you want to cancel this registration?')">Cancel</button>
+                                    </form>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">You don't have any registrations yet. <a asp-controller="Home" asp-action="Index">Browse events</a> to get started!</div>
+    }
+</div>
+

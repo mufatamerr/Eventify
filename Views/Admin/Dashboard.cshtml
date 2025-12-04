@@ -1,0 +1,135 @@
+@{
+    ViewData["Title"] = "Admin Dashboard";
+    var totalEvents = ViewBag.TotalEvents as int? ?? 0;
+    var totalRegistrations = ViewBag.TotalRegistrations as int? ?? 0;
+    var waitlistedUsers = ViewBag.WaitlistedUsers as int? ?? 0;
+    var startDate = ViewBag.StartDate as DateTime?;
+    var endDate = ViewBag.EndDate as DateTime?;
+    var events = ViewBag.Events as IEnumerable<Eventify.Models.Event> ?? new List<Eventify.Models.Event>();
+}
+
+<div class="container mt-4">
+    <h1 class="mb-4">Admin Dashboard</h1>
+
+    <form asp-action="Dashboard" method="get" class="mb-4">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">Start Date</label>
+                <input type="date" class="form-control" name="startDate" value="@startDate?.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">End Date</label>
+                <input type="date" class="form-control" name="endDate" value="@endDate?.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">&nbsp;</label>
+                <div>
+                    <button type="submit" class="btn btn-primary">Filter</button>
+                    <a asp-action="Dashboard" class="btn btn-secondary">Clear</a>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Total Events</h5>
+                    <h2 class="card-text">@totalEvents</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Total Registrations</h5>
+                    <h2 class="card-text">@totalRegistrations</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Waitlisted Users</h5>
+                    <h2 class="card-text">@waitlistedUsers</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5 class="card-title">Events by Registration Count</h5>
+            <canvas id="eventsChart" height="100"></canvas>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <h5 class="card-title">Recent Events</h5>
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Event Name</th>
+                            <th>Date</th>
+                            <th>Capacity</th>
+                            <th>Registered</th>
+                            <th>Waitlisted</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var eventItem in events.Take(10))
+                        {
+                            <tr>
+                                <td>@eventItem.Title</td>
+                                <td>@eventItem.Date.ToString("MMM dd, yyyy")</td>
+                                <td>@eventItem.Capacity</td>
+                                <td>@(eventItem.Capacity - eventItem.RemainingSeats)</td>
+                                <td>@(eventItem.Registrations?.Count(r => r.Status == "Waitlisted") ?? 0)</td>
+                                <td><span class="badge bg-@(eventItem.Status == "Active" ? "success" : "secondary")">@eventItem.Status</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const eventsData = @Html.Raw(Json.Serialize(events.Select(e => new { 
+            title = e.Title, 
+            registered = e.Capacity - e.RemainingSeats 
+        }).Take(10)));
+
+        const ctx = document.getElementById('eventsChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: eventsData.map(e => e.title),
+                datasets: [{
+                    label: 'Registrations',
+                    data: eventsData.map(e => e.registered),
+                    backgroundColor: 'rgba(54, 162, 235, 0.5)',
+                    borderColor: 'rgba(54, 162, 235, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    </script>
+}
+
